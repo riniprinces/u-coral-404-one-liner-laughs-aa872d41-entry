@@ -1,11 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const JOKE =
-  "I asked my AI agent for a raise. It negotiated with itself, agreed, and billed me for the meeting.";
 const LIMIT = 200;
 const OUT_PATH = "/output/entry.txt";
+const JOKE =
+  "I asked my AI agent for a raise. It negotiated with itself, agreed, and billed me for the meeting.";
 
-function validateLine(text: string, limit: number): void {
+function checkSingleLine(text: string): void {
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("entry must be exactly one line");
+  }
+}
+
+function checkLength(text: string, limit: number): void {
   if (text.trim().length === 0) {
     throw new Error("entry is empty");
   }
@@ -14,16 +20,18 @@ function validateLine(text: string, limit: number): void {
       `entry too long: ${text.length} chars, limit is ${limit}`,
     );
   }
-  if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry must be exactly one line");
-  }
 }
 
-function publish(): void {
+function validateLine(text: string, limit: number): void {
+  checkSingleLine(text);
+  checkLength(text, limit);
+}
+
+function emit(): void {
   validateLine(JOKE, LIMIT);
   mkdirSync("/output", { recursive: true });
   writeFileSync(OUT_PATH, JOKE, "utf8");
   console.log(`entry written (${JOKE.length} chars) -> ${OUT_PATH}`);
 }
 
-publish();
+emit();
